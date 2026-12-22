@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d5dfc">
+<title>আমার ডায়েরি</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1fa;--card:#fff;--text:#221f33;--muted:#77728f;--line:#e7e3f3;--acc:#6d5dfc;--acc2:#ff7a9c;--field:#f7f6fd;--shadow:0 6px 24px rgba(60,45,130,.09)}
+[data-theme=dark]{--bg:#100e1a;--card:#1c1930;--text:#efecff;--muted:#a09abd;--line:#2f2a4a;--acc:#9486ff;--acc2:#ff8fac;--field:#25213d;--shadow:0 6px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.55}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+/* lock */
+#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#5b4be8,#8b5cf6 45%,#ff7a9c);color:#fff}
+#lock .logo{font-size:60px}
+#lock h1{font-size:28px;margin:6px 0}
+#dots{display:flex;gap:16px;margin:20px 0;padding:14px 26px;border-radius:40px;background:rgba(255,255,255,.18)}
+#dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+#dots i.on{background:#fff}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+#msg{min-height:26px}
+#pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;margin-top:10px;animation:up .25s}
+#pad button{height:72px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:28px;font-weight:600}
+#pad button:active{background:rgba(255,255,255,.45)}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+/* app */
+.wrap{max-width:680px;margin:0 auto;padding:16px 14px 110px}
+header{display:flex;align-items:center;gap:8px}
+header h1{font-size:25px;flex:1}
+header small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:19px;flex:none}
+#sync{font-size:13px;color:var(--muted);margin:6px 2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.stat{background:var(--card);border-radius:18px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;color:var(--acc)}
+.stat span{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.memory{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;cursor:pointer}
+.prompts{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.prompts button{flex:none;width:116px;height:92px;border-radius:20px;color:#fff;font-weight:600;font-size:14px;padding:10px;text-align:left;line-height:1.3}
+.prompts button span{display:block;font-size:24px}
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input[type=text],input[type=search],input[type=password],input[type=url],input[type=datetime-local],input[type=month],input[type=date],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:70px}
+.bar input[type=search]{flex:2;min-width:160px;background:var(--card)}
+.bar select{flex:1;min-width:110px;background:var(--card)}
+.day{font-weight:700;margin:16px 4px 8px;color:var(--muted)}
+.entry{cursor:pointer}
+.entry .top{display:flex;gap:10px;align-items:center}
+.entry .emo{font-size:30px}
+.entry h3{font-size:17px;flex:1}
+.entry .time{font-size:13px;color:var(--muted)}
+.entry p{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry img,.preview{width:100%;max-height:300px;object-fit:cover;border-radius:16px;margin-top:10px}
+.label{font-size:12px;font-weight:700;color:var(--acc)}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chip{display:inline-block;background:var(--field);border-radius:20px;padding:1px 10px;font-size:13px;margin:6px 4px 0 0}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+#fab{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:36px;box-shadow:0 10px 30px rgba(109,93,252,.5);z-index:10}
+/* sheets */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,8,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:26px 26px 0 0;padding:0 14px 30px;animation:up .25s}
+.head{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 2px;z-index:2}
+.head button{color:var(--acc);font-weight:600;padding:4px 8px}
+.q{margin-bottom:12px}
+.q>label{display:block;font-weight:600;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{background:var(--field);border:2px solid transparent;border-radius:22px;padding:6px 13px}
+.pills button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.row{display:grid;gap:8px}
+.btn{background:var(--acc);color:#fff;border-radius:14px;padding:11px 16px;font-weight:600;width:100%;margin-top:8px}
+.btn.alt{background:var(--field);color:var(--text);border:1px solid var(--line)}
+.btn.red{background:#e5484d}
+.mic{float:right;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:10px}
+.cal button,.cal span{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px}
+.cal button.has{background:var(--field);font-weight:700}
+.cal button.today{outline:2px solid var(--acc)}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#221f33;color:#fff;padding:9px 18px;border-radius:30px;z-index:60;max-width:92%;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="logo">📔</div>
+  <h1>আমার ডায়েরি</h1>
+  <p>পিন দিতে নিচের ঘরে চাপুন</p>
+  <button id="dots" aria-label="পিন লিখুন" style="color:#fff"><i></i><i></i><i></i><i></i></button>
+  <p id="msg" role="alert"></p>
+  <div id="pad" class="hidden"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="wrap">
+    <header>
+      <h1><small id="hello"></small>আমার ডায়েরি</h1>
+      <button class="ib" id="calBtn" title="ক্যালেন্ডার">📅</button>
+      <button class="ib" id="themeBtn" title="দিন/রাত">🌙</button>
+      <button class="ib" id="setBtn" title="সেটিংস">⚙️</button>
+      <button class="ib" id="lockBtn" title="লক">🔒</button>
+    </header>
+    <div id="sync"></div>
+    <div class="stats">
+      <div class="stat"><b id="sToday"></b><span>আজকের লেখা</span></div>
+      <div class="stat"><b id="sStreak"></b><span>টানা দিন 🔥</span></div>
+      <div class="stat"><b id="sTotal"></b><span>মোট লেখা</span></div>
+    </div>
+    <div id="memory"></div>
+    <div class="prompts" id="prompts"></div>
+    <div class="bar">
+      <input type="search" id="search" placeholder="🔍 খুঁজুন…">
+      <select id="filter"></select>
+    </div>
+    <div id="dayFilter"></div>
+    <div id="list"></div>
+  </div>
+  <button id="fab" aria-label="নতুন লেখা">+</button>
+</div>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+'use strict';
+const VERSION='1.0.0';
+const PIN_HASH_DEFAULT='c7f6ba9b34614519f460c23051b24bca77ccaa247a16145bf791bf41e675591d';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=n=>Number(n).toLocaleString('bn-BD',{useGrouping:false});
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+
+const MOODS=[['great','😄','খুব ভালো'],['good','🙂','ভালো'],['ok','😐','মোটামুটি'],['sad','😔','মন খারাপ'],['angry','😠','বিরক্ত'],['tired','😴','ক্লান্ত'],['worried','😟','চিন্তিত'],['grateful','🤲','কৃতজ্ঞ']];
+const TEXTS=[
+ ['highlight','⭐','আজকের উল্লেখযোগ্য ঘটনা','#f59e0b'],
+ ['happened','📝','আজকে কী কী হলো','#6366f1'],
+ ['happy','😊','আজকে আনন্দের কী হলো','#10b981'],
+ ['sad','💧','আজকে দুঃখের কী হলো','#3b82f6'],
+ ['people','🤝','কার সাথে দেখা বা কথা হলো','#ec4899'],
+ ['learned','💡','আজ নতুন কী শিখলাম','#8b5cf6'],
+ ['thanks','🤲','কিসের জন্য কৃতজ্ঞ','#14b8a6'],
+ ['tomorrow','🎯','আগামীকালের পরিকল্পনা','#f97316']];
+const FOODS=[['breakfast','সকালের নাস্তা'],['lunch','দুপুরের খাবার'],['dinner','রাতের খাবার'],['snacks','অন্যান্য']];
+const CHOICES=[
+ ['weather','🌤️ আজকের আবহাওয়া',['☀️ রোদ','☁️ মেঘলা','🌧️ বৃষ্টি','🥵 গরম','🥶 ঠান্ডা']],
+ ['health','💪 শরীর কেমন',['সুস্থ','দুর্বল','অসুস্থ']],
+ ['prayer','🕌 নামাজ / প্রার্থনা',['সব পড়েছি','কিছু পড়েছি','পড়া হয়নি']]];
+
+/* ---------- database ---------- */
+let db,entries=[];
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('amar-diary',1);r.onupgradeneeded=()=>r.result.createObjectStore('e',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function dbAll(){return new Promise((ok,no)=>{const r=db.transaction('e').objectStore('e').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function dbPut(list){return new Promise((ok,no)=>{const t=db.transaction('e','readwrite');list.forEach(e=>t.objectStore('e').put(e));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
+const live=()=>entries.filter(e=>!e.deleted).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+async function save(e){e.updated=Date.now();e.dirty=true;await dbPut([e]);const i=entries.findIndex(x=>x.id===e.id);i<0?entries.push(e):entries[i]=e;render();sync()}
+
+/* ---------- dates ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const nowLocal=()=>{const d=new Date();return `${ymd(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+const niceDay=s=>new Date(s.slice(0,10)+'T12:00').toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const niceTime=s=>new Date(s).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'});
+
+/* ---------- PIN ---------- */
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('diary:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinHash=()=>store.get('pinHash',PIN_HASH_DEFAULT);
+let typed='',pin='',unlocked=false,fails=0,waitUntil=0;
+function drawDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<typed.length))}
+async function press(k){
+  if(unlocked||Date.now()<waitUntil){if(!unlocked)$('msg').textContent='একটু অপেক্ষা করুন…';return}
+  if(k==='⌫')typed=typed.slice(0,-1);else if(k==='C')typed='';else if(typed.length<4)typed+=k;
+  drawDots();$('msg').textContent='';
+  if(typed.length<4)return;
+  const t=typed;
+  if(await hash(t)===pinHash()){pin=t;fails=0;unlock()}
+  else{
+    $('msg').textContent='❌ পিন মিলছে না';$('dots').classList.add('shake');navigator.vibrate?.(200);
+    if(++fails>=5){waitUntil=Date.now()+30000;fails=0;$('msg').textContent='অনেকবার ভুল হয়েছে, ৩০ সেকেন্ড পরে চেষ্টা করুন'}
+    setTimeout(()=>$('dots').classList.remove('shake'),400)
+  }
+  typed='';drawDots()
+}
+['1','2','3','4','5','6','7','8','9','C','0','⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=/\d/.test(k)?bn(k):k;b.onclick=()=>press(k);$('pad').appendChild(b)});
+$('dots').onclick=()=>$('pad').classList.remove('hidden');
+document.addEventListener('keydown',e=>{if(unlocked)return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫')});
+async function unlock(){
+  try{if(!db){db=await openDB();entries=await dbAll();navigator.storage?.persist?.()}}
+  catch{$('msg').textContent='এই ব্রাউজারে ডেটা রাখা যাচ্ছে না। প্রাইভেট মোড বন্ধ করে দেখুন।';return}
+  unlocked=true;typed='';$('lock').classList.add('hidden');$('app').classList.remove('hidden');$('pad').classList.add('hidden');if(draftSaver)$('modal').classList.remove('hidden');render();sync()
+}
+function lock(){unlocked=false;pin='';stopMic();if(draftSaver){draftSaver();$('modal').classList.add('hidden')}else closeModal(true);$('app').classList.add('hidden');$('list').innerHTML='';$('memory').innerHTML='';$('lock').classList.remove('hidden')}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();if(draftSaver)draftSaver()}
+  else if(unlocked&&Date.now()-hiddenAt>60000)lock()
+});
+
+/* ---------- theme ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'☀️':'🌙';document.querySelector('meta[name=theme-color]').content=t==='dark'?'#100e1a':'#6d5dfc'}
+setTheme(store.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';store.set('theme',t);setTheme(t)};
+
+/* ---------- dashboard ---------- */
+let dayPick='';
+$('filter').innerHTML='<option value="">সব লেখা</option><option value="fav">❤️ প্রিয়</option><option value="photo">📷 ছবিসহ</option><option value="death">🕯️ মৃত্যু সংবাদ</option><option value="trash">🗑️ মুছে ফেলা</option>'+MOODS.map(m=>`<option value="${m[0]}">${m[1]} ${m[2]}</option>`).join('');
+$('prompts').innerHTML=[...TEXTS.slice(0,4),['death','🕯️','পরিচিত কেউ মারা গেছেন?','#64748b'],['food','🍛','আজকের খাবার','#ef4444'],['mood','💗','আজ মনের অবস্থা','#d946ef']].map(p=>`<button data-k="${p[0]}" style="background:${p[3]}"><span>${p[1]}</span>${p[2]}</button>`).join('');
+$('prompts').onclick=e=>{const b=e.target.closest('button');if(b)editor(null,b.dataset.k)};
+
+const allText=e=>[e.title,e.note,e.deathNote,e.tags,...TEXTS.map(t=>e[t[0]]),...FOODS.map(f=>e[f[0]])].join(' ').toLowerCase();
+function card(e){
+  const m=MOODS.find(x=>x[0]===e.mood);
+  const parts=[...TEXTS,['note','🗒️','অন্যান্য কথা']].filter(t=>e[t[0]]).slice(0,2);
+  return `<article class="card entry" data-id="${esc(e.id)}" tabindex="0">
+  <div class="top"><span class="emo">${m?m[1]:'📔'}</span><h3>${esc(e.title||parts[0]?.[2]||'আমার দিনলিপি')}<div class="time">${niceTime(e.date)}</div></h3>${e.fav?'❤️':''}</div>
+  ${parts.map(t=>`<p><span class="label">${t[1]} ${t[2]}</span></p><p class="clamp" style="margin-top:0">${esc(e[t[0]])}</p>`).join('')}
+  ${e.photo?.startsWith('data:image/')?`<img src="${esc(e.photo)}" alt="ডায়েরির ছবি">`:''}
+  <div>${e.death==='হ্যাঁ'?'<span class="chip">🕯️ মৃত্যু সংবাদ</span>':''}${FOODS.some(f=>e[f[0]])?'<span class="chip">🍛 খাবার</span>':''}${e.weather?`<span class="chip">${esc(e.weather)}</span>`:''}${(e.tags||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="chip">#${esc(s)}</span>`).join('')}</div>
+  </article>`
+}
+function render(){
+  if(!unlocked)return;
+  const all=live(),today=ymd(new Date()),h=new Date().getHours();
+  $('hello').textContent=(h<12?'শুভ সকাল ☀️':h<16?'শুভ দুপুর 🌤️':h<19?'শুভ সন্ধ্যা 🌆':'শুভ রাত্রি 🌙');
+  $('sToday').textContent=bn(all.filter(e=>e.date.startsWith(today)).length);
+  $('sTotal').textContent=bn(all.length);
+  const days=new Set(all.map(e=>e.date.slice(0,10)));let d=new Date(),n=0;
+  if(!days.has(ymd(d)))d.setDate(d.getDate()-1);
+  while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
+  $('sStreak').textContent=bn(n);
+  const old=all.find(e=>e.date.slice(5,10)===today.slice(5)&&e.date.slice(0,4)<today.slice(0,4));
+  $('memory').innerHTML=old?`<div class="card memory entry" data-id="${esc(old.id)}">🕰️ <b>ফিরে দেখা: ${niceDay(old.date)}</b><div class="clamp">${esc(old.highlight||old.happened||old.title||'সেদিনের লেখাটি পড়ুন')}</div></div>`:'';
+  const q=$('search').value.trim().toLowerCase(),f=$('filter').value;
+  let list=f==='trash'?entries.filter(e=>e.deleted).sort((a,b)=>b.updated-a.updated):all;
+  list=list.filter(e=>(!q||allText(e).includes(q))&&(!dayPick||e.date.startsWith(dayPick))&&(!f||f==='trash'||(f==='fav'?e.fav:f==='photo'?e.photo:f==='death'?e.death==='হ্যাঁ':e.mood===f)));
+  $('dayFilter').innerHTML=dayPick?`<button class="btn alt" id="clearDay">📅 ${niceDay(dayPick)} ✕</button>`:'';
+  if(dayPick)$('clearDay').onclick=()=>{dayPick='';render()};
+  let last='';
+  $('list').innerHTML=list.map(e=>{const k=e.date.slice(0,10),head=k!==last?`<div class="day">${niceDay(k)}</div>`:'';last=k;return head+card(e)}).join('')||'<div class="empty">📖<br>এখানে কোনো লেখা নেই।<br>নিচের + চেপে আজকের কথা লিখুন।</div>';
+}
+$('search').oninput=render;$('filter').onchange=render;$('fab').onclick=()=>editor();
+for(const id of ['list','memory']){
+  $(id).onclick=ev=>{const c=ev.target.closest('.entry');if(c)view(c.dataset.id)};
+  $(id).onkeydown=ev=>{if(ev.key==='Enter')$(id).onclick(ev)};
+}
+
+/* ---------- modal ---------- */
+let draftSaver=null,dirtyForm=false;
+function openModal(title,body,right=''){$('sheet').innerHTML=`<div class="head"><button id="mClose">✕ বন্ধ</button><b>${title}</b><div>${right||'&emsp;&emsp;'}</div></div>${body}`;$('modal').classList.remove('hidden');$('sheet').scrollTop=0;$('mClose').onclick=()=>closeModal()}
+function closeModal(force){
+  if(!force&&dirtyForm&&!confirm('সেভ না করে বন্ধ করবেন?'))return;
+  if(!force&&dirtyForm)store.del('draft');
+  stopMic();draftSaver=null;dirtyForm=false;$('modal').classList.add('hidden');$('sheet').innerHTML=''
+}
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.add('hidden'),2800)}
+
+/* ---------- voice typing ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function stopMic(){rec?.stop();rec=null}
+function mic(btn,field){
+  if(rec){stopMic();return}
+  rec=new SR();rec.lang='bn-BD';rec.continuous=true;btn.textContent='⏹️';
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){field.value+=(field.value?' ':'')+e.results[i][0].transcript;field.dispatchEvent(new Event('input',{bubbles:true}))}};
+  rec.onerror=()=>toast('ভয়েস টাইপিং চালু করা গেল না');
+  rec.onend=()=>{btn.textContent='🎙️';rec=null};rec.start()
+}
+
+/* ---------- editor ---------- */
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let w=800,q=.7,out;do{const s=Math.min(1,w/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);w*=.85;q=Math.max(.45,q-.05)}while(out.length>45000);URL.revokeObjectURL(url);ok(out)};img.onerror=no;img.src=url})}
+
+function editor(id,focus){
+  let old=entries.find(e=>e.id===id);
+  let e=old?{...old}:{id:crypto.randomUUID(),created:Date.now(),date:nowLocal()};
+  if(!old){try{const d=JSON.parse(store.get('draft','null'));if(d&&confirm('আগের একটি অসমাপ্ত লেখা আছে। সেটি খুলবেন?'))e=d;else store.del('draft')}catch{}}
+  const area=(k,label,ph='লিখুন…')=>`<div class="card q" id="q_${k}"><label>${SR?`<button type="button" class="mic" data-mic="${k}" title="ভয়েস টাইপিং">🎙️</button>`:''}${label}</label><textarea data-k="${k}" maxlength="20000" placeholder="${ph}">${esc(e[k])}</textarea></div>`;
+  const pills=(k,opts)=>`<div class="pills" data-p="${k}">${opts.map(([v,t])=>`<button type="button" data-v="${esc(v)}" class="${e[k]===v?'on':''}">${esc(t)}</button>`).join('')}</div>`;
+  openModal(old?'লেখা আপডেট':'নতুন লেখা',`
+   <div class="card q"><label>📅 তারিখ ও সময়</label><input type="datetime-local" data-k="date" value="${esc(e.date)}"></div>
+   <div class="card q"><label>✏️ শিরোনাম</label><input type="text" data-k="title" maxlength="150" value="${esc(e.title)}" placeholder="ছোট একটা নাম দিন (ইচ্ছা হলে)"></div>
+   <div class="card q" id="q_mood"><label>💗 আজকে আপনার সার্বিক মনের অবস্থা</label>${pills('mood',MOODS.map(m=>[m[0],m[1]+' '+m[2]]))}</div>
+   ${TEXTS.slice(0,4).map(t=>area(t[0],t[1]+' '+t[2])).join('')}
+   <div class="card q" id="q_death"><label>🕯️ আজকে পরিচিত কেউ কি মারা গেছেন?</label>${pills('death',[['না','না'],['হ্যাঁ','হ্যাঁ']])}
+     <textarea data-k="deathNote" id="deathNote" class="${e.death==='হ্যাঁ'?'':'hidden'}" style="margin-top:10px" placeholder="নাম, সম্পর্ক, স্মৃতি…">${esc(e.deathNote)}</textarea></div>
+   <div class="card q" id="q_food"><label>🍛 আজকের খাবার</label><div class="row">${FOODS.map(f=>`<input type="text" data-k="${f[0]}" value="${esc(e[f[0]])}" placeholder="${f[1]}">`).join('')}</div></div>
+   ${CHOICES.map(c=>`<div class="card q"><label>${c[1]}</label>${pills(c[0],c[2].map(o=>[o,o]))}</div>`).join('')}
+   ${TEXTS.slice(4).map(t=>area(t[0],t[1]+' '+t[2])).join('')}
+   ${area('note','🗒️ আরও যা মনে চায়')}
+   <div class="card q"><label>🏷️ ট্যাগ</label><input type="text" data-k="tags" value="${esc(e.tags)}" placeholder="পরিবার, কাজ, ভ্রমণ"></div>
+   <div class="card q"><label>📷 ছবি</label><input type="file" id="file" accept="image/*"><div id="photoBox"></div></div>
+   <button class="btn" id="save2">💾 সেভ করুন</button>`,'<button id="save1">সেভ</button>');
+  const photo=()=>{$('photoBox').innerHTML=e.photo?.startsWith('data:image/')?`<img class="preview" src="${esc(e.photo)}" alt=""><button class="btn alt" id="rmPhoto">ছবি সরান</button>`:'';if($('rmPhoto'))$('rmPhoto').onclick=()=>{e.photo='';changed();photo()}};
+  const read=()=>$('sheet').querySelectorAll('[data-k]').forEach(x=>e[x.dataset.k]=x.value);
+  const changed=()=>{dirtyForm=true;clearTimeout(changed.t);changed.t=setTimeout(()=>draftSaver?.(),600)};
+  draftSaver=()=>{if(!dirtyForm||old)return;read();store.set('draft',JSON.stringify(e))};
+  photo();
+  $('sheet').oninput=ev=>{if(ev.target.dataset.k)changed()};
+  $('sheet').onclick=ev=>{
+    const m=ev.target.closest('[data-mic]');if(m){mic(m,$('sheet').querySelector(`[data-k="${m.dataset.mic}"]`));return}
+    const b=ev.target.closest('[data-v]');if(!b)return;
+    const k=b.parentElement.dataset.p;e[k]=e[k]===b.dataset.v?'':b.dataset.v;changed();
+    [...b.parentElement.children].forEach(x=>x.classList.toggle('on',x.dataset.v===e[k]));
+    if(k==='death')$('deathNote').classList.toggle('hidden',e.death!=='হ্যাঁ')
+  };
+  $('file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{e.photo=await shrink(f);changed();photo()}catch{toast('ছবিটি পড়া গেল না')}};
+  const done=async()=>{
+    read();if(!e.date)e.date=nowLocal();
+    const has=[...TEXTS.map(t=>t[0]),...FOODS.map(f=>f[0]),...CHOICES.map(c=>c[0]),'title','mood','death','note','photo','tags'].some(k=>String(e[k]||'').trim());
+    if(!has){toast('আগে কিছু লিখুন');return}
+    try{await save(e)}catch{toast('সেভ হয়নি! ফোনের জায়গা দেখুন');return}
+    if(!old)store.del('draft');dirtyForm=false;closeModal(true);toast('✅ সেভ হয়েছে')
+  };
+  $('save1').onclick=$('save2').onclick=done;
+  if(focus){const q=$('q_'+focus);q?.scrollIntoView({block:'center'});q?.querySelector('textarea,input')?.focus({preventScroll:true})}
+}
+
+/* ---------- view ---------- */
+function view(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  const m=MOODS.find(x=>x[0]===e.mood);
+  const block=(label,v)=>v?`<div class="card"><div class="label">${label}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(v)}</div></div>`:'';
+  openModal('বিস্তারিত',`<div class="card"><h2>${m?m[1]:'📔'} ${esc(e.title||'আমার দিনলিপি')}</h2><div class="time">${niceDay(e.date)}, ${niceTime(e.date)}</div>${e.photo?.startsWith('data:image/')?`<img class="preview" src="${esc(e.photo)}" alt="">`:''}</div>
+   ${block('💗 মনের অবস্থা',m?.[2])}${TEXTS.slice(0,4).map(t=>block(t[1]+' '+t[2],e[t[0]])).join('')}
+   ${block('🕯️ পরিচিত কেউ মারা গেছেন?',e.death&&e.death+(e.death==='হ্যাঁ'&&e.deathNote?'\n'+e.deathNote:''))}
+   ${block('🍛 আজকের খাবার',FOODS.filter(f=>e[f[0]]).map(f=>f[1]+': '+e[f[0]]).join('\n'))}
+   ${CHOICES.map(c=>block(c[1],e[c[0]])).join('')}${TEXTS.slice(4).map(t=>block(t[1]+' '+t[2],e[t[0]])).join('')}${block('🗒️ আরও কথা',e.note)}${block('🏷️ ট্যাগ',e.tags)}
+   ${e.deleted?'<button class="btn" id="restore">♻️ ফিরিয়ে আনুন</button>':`<button class="btn" id="edit">✏️ আপডেট করুন</button><button class="btn alt" id="fav">${e.fav?'💔 প্রিয় থেকে সরান':'❤️ প্রিয়তে রাখুন'}</button><button class="btn alt" id="copy">📋 কপি করুন</button><button class="btn red" id="del">🗑️ মুছুন</button>`}`);
+  if(e.deleted){$('restore').onclick=async()=>{await save({...e,deleted:false});closeModal();toast('ফিরিয়ে আনা হয়েছে')};return}
+  $('edit').onclick=()=>editor(id);
+  $('fav').onclick=async()=>{await save({...e,fav:!e.fav});view(id)};
+  $('copy').onclick=()=>{const t=[niceDay(e.date)+' '+niceTime(e.date),e.title,...TEXTS.filter(t=>e[t[0]]).map(t=>t[2]+': '+e[t[0]]),e.note].filter(Boolean).join('\n');navigator.clipboard.writeText(t).then(()=>toast('কপি হয়েছে'),()=>toast('কপি করা গেল না'))};
+  $('del').onclick=async()=>{if(confirm('লেখাটি মুছবেন? পরে "মুছে ফেলা" থেকে ফিরিয়ে আনা যাবে।')){await save({...e,deleted:true});closeModal()}}
+}
+
+/* ---------- calendar ---------- */
+function calendar(month){
+  const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1).getDay(),count=new Date(y,m,0).getDate(),moods={};
+  live().slice().reverse().forEach(e=>{moods[e.date.slice(0,10)]=MOODS.find(x=>x[0]===e.mood)?.[1]||'•'});
+  let cells=['র','সো','ম','বু','বৃ','শু','শ'].map(d=>`<span><b>${d}</b></span>`).join('')+'<span></span>'.repeat(first);
+  for(let d=1;d<=count;d++){const k=`${month}-${pad2(d)}`;cells+=`<button class="${moods[k]?'has':''} ${k===ymd(new Date())?'today':''}" data-d="${k}">${bn(d)}<span style="aspect-ratio:auto">${moods[k]||''}</span></button>`}
+  openModal('ক্যালেন্ডার',`<div class="card"><input type="month" id="month" value="${month}"><div class="cal" id="cal">${cells}</div></div>`);
+  $('month').onchange=ev=>ev.target.value&&calendar(ev.target.value);
+  $('cal').onclick=ev=>{const b=ev.target.closest('[data-d]');if(b){dayPick=b.dataset.d;$('filter').value='';closeModal();render()}}
+}
+$('calBtn').onclick=()=>calendar(ymd(new Date()).slice(0,7));
+
+/* ---------- Google Sheet sync ---------- */
+async function api(body,url=store.get('url','')){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j
+}
+let syncing=false,again=false;
+function status(t){$('sync').textContent=t}
+async function sync(manual){
+  const url=store.get('url','');
+  if(!url){status('☁️ গুগল শিট যুক্ত করা হয়নি (⚙️ থেকে যুক্ত করুন)');return}
+  if(!unlocked)return;
+  if(syncing){again=true;return}
+  syncing=true;status('🔄 ব্যাকআপ হচ্ছে…');
+  const usedPin=pin;
+  try{
+    let more=true;
+    while(more){
+      const batch=entries.filter(e=>e.dirty).slice(0,10).map(e=>({...e}));
+      const since=Number(store.get('since','0'));
+      const res=await api({action:'sync',pin:usedPin,since,entries:batch.map(({dirty,...e})=>e)},url);
+      if(store.get('url','')!==url)break;
+      const changes=[];
+      for(const s of batch){const c=entries.find(e=>e.id===s.id);if(c&&c.updated===s.updated){c.dirty=false;changes.push(c)}}
+      for(const r of res.entries){const c=entries.find(e=>e.id===r.id);if(!c){entries.push(r);changes.push(r)}else if(r.updated>c.updated||(!c.dirty&&r.updated===c.updated)){Object.assign(c,r,{dirty:false});changes.push(c)}}
+      await dbPut(changes);store.set('since',String(res.now));
+      more=entries.some(e=>e.dirty)
+    }
+    store.set('lastSync',String(Date.now()));
+    status('✅ শিটে ব্যাকআপ হয়েছে: '+niceTime(new Date().toISOString()));render();if(manual)toast('ব্যাকআপ সম্পন্ন')
+  }catch(err){
+    const why=err.message==='PIN'?'শিটের পিন মিলছে না':err.message==='LOCKED'?'বারবার ভুল পিন, ১০ মিনিট পরে চেষ্টা হবে':'ইন্টারনেট বা লিংক পরীক্ষা করুন';
+    status('⚠️ ব্যাকআপ বাকি আছে: '+why);if(manual)toast(why)
+  }
+  syncing=false;if(again){again=false;sync()}
+}
+addEventListener('online',()=>sync());
+setInterval(()=>{if(unlocked&&!document.hidden)sync()},300000);
+
+/* ---------- settings ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('setBtn').onclick=()=>{
+  openModal('সেটিংস',`
+  <div class="card"><label><b>☁️ গুগল শিট ব্যাকআপ</b></label><p class="time">Apps Script-এর Web app লিংক এখানে দিন (README দেখুন)।</p>
+   <input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(store.get('url',''))}">
+   <input type="password" id="sheetPin" inputmode="numeric" maxlength="4" placeholder="শিটের পিন (খালি রাখলে অ্যাপের পিন)" style="margin-top:8px">
+   <button class="btn" id="connect">যুক্ত করুন</button><button class="btn alt" id="now">🔄 এখনই ব্যাকআপ / আপডেট</button></div>
+  <div class="card"><b>🔑 পিন বদলান</b><input type="password" id="p1" inputmode="numeric" maxlength="4" placeholder="নতুন ৪ সংখ্যার পিন" style="margin:8px 0"><input type="password" id="p2" inputmode="numeric" maxlength="4" placeholder="আবার লিখুন"><button class="btn alt" id="chg">পিন বদলান (অ্যাপ ও শিট দুটোতেই)</button></div>
+  <div class="card"><b>💾 ফাইলে রাখা</b><button class="btn alt" id="exp">ব্যাকআপ ফাইল নামান (JSON)</button><button class="btn alt" id="csv">এক্সেল ফাইল নামান (CSV)</button><button class="btn alt" id="print">🖨️ প্রিন্ট / PDF</button><p class="time" style="margin-top:10px">ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন:</p><input type="file" id="imp" accept=".json,application/json"></div>
+  <div class="card"><b>⬆️ অ্যাপ আপডেট</b><p class="time">ভার্সন ${VERSION}</p><button class="btn alt" id="upd">নতুন আপডেট খুঁজুন</button></div>`);
+  $('connect').onclick=async()=>{
+    const url=$('url').value.trim(),p=$('sheetPin').value||pin;
+    if(!url){store.del('url');store.del('since');sync();toast('শিট বিচ্ছিন্ন করা হলো');return}
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){toast('লিংকটি /exec দিয়ে শেষ হতে হবে');return}
+    toast('পরীক্ষা করা হচ্ছে…');
+    try{await api({action:'ping',pin:p},url)}catch(err){toast(err.message==='PIN'?'শিটের পিন মিলছে না':'যুক্ত করা গেল না, লিংক ও ডিপ্লয় সেটিং দেখুন');return}
+    if(url!==store.get('url','')){entries.forEach(e=>e.dirty=true);await dbPut(entries);store.del('since')}
+    store.set('url',url);store.set('pinHash',await hash(p));pin=p;closeModal();toast('✅ যুক্ত হয়েছে');sync(true)
+  };
+  $('now').onclick=()=>{store.del('since');closeModal();sync(true)};
+  $('chg').onclick=async()=>{
+    const a=$('p1').value;if(!/^\d{4}$/.test(a)||a!==$('p2').value){toast('দুই ঘরে একই ৪টি সংখ্যা দিন');return}
+    if(store.get('url',''))try{await api({action:'changePin',pin,newPin:a})}catch{toast('শিটে বদলানো যায়নি, তাই পিন আগেরটাই আছে');return}
+    store.set('pinHash',await hash(a));pin=a;closeModal();toast('পিন বদলানো হয়েছে')
+  };
+  const clean=()=>entries.map(({dirty,...e})=>e);
+  $('exp').onclick=()=>download(`diary-${ymd(new Date())}.json`,JSON.stringify(clean()),'application/json');
+  $('csv').onclick=()=>{const keys=['date','title','mood',...TEXTS.map(t=>t[0]),'death','deathNote',...FOODS.map(f=>f[0]),...CHOICES.map(c=>c[0]),'note','tags'];const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download(`diary-${ymd(new Date())}.csv`,'\ufeff'+[keys,...live().map(e=>keys.map(k=>e[k]))].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')};
+  $('print').onclick=()=>{closeModal();print()};
+  $('imp').onchange=async ev=>{
+    try{
+      const list=JSON.parse(await ev.target.files[0].text()).filter(x=>x&&typeof x.id==='string'&&typeof x.date==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.date));
+      const add=list.filter(x=>{const c=entries.find(e=>e.id===x.id);return !c||x.updated>c.updated}).map(x=>({...x,dirty:true}));
+      await dbPut(add);entries=await dbAll();closeModal();render();sync();toast(bn(add.length)+'টি লেখা ফিরিয়ে আনা হলো')
+    }catch{toast('ফাইলটি ঠিক নেই')}
+  };
+  $('upd').onclick=async()=>{const r=await navigator.serviceWorker?.getRegistration();if(!r){toast('পেজ রিফ্রেশ করুন');return}try{await r.update();toast('আপডেট পরীক্ষা করা হলো');setTimeout(()=>location.reload(),1500)}catch{toast('ইন্টারনেট পরীক্ষা করুন')}}
+};
+$('lockBtn').onclick=lock;
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
