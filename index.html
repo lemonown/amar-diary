@@ -130,7 +130,7 @@ textarea{resize:vertical;min-height:70px}
 
 <script>
 'use strict';
-const VERSION='1.0.0';
+const VERSION='1.0.1';
 const PIN_HASH_DEFAULT='c7f6ba9b34614519f460c23051b24bca77ccaa247a16145bf791bf41e675591d';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -379,7 +379,7 @@ async function sync(manual){
     store.set('lastSync',String(Date.now()));
     status('✅ শিটে ব্যাকআপ হয়েছে: '+niceTime(new Date().toISOString()));render();if(manual)toast('ব্যাকআপ সম্পন্ন')
   }catch(err){
-    const why=err.message==='PIN'?'শিটের পিন মিলছে না':err.message==='LOCKED'?'বারবার ভুল পিন, ১০ মিনিট পরে চেষ্টা হবে':'ইন্টারনেট বা লিংক পরীক্ষা করুন';
+    const why=err.message==='PIN'?'শিটের পিন মিলছে না':err.message==='LOCKED'?'বারবার ভুল পিন, ১০ মিনিট পরে চেষ্টা হবে':err instanceof TypeError||err instanceof SyntaxError?'ইন্টারনেট বা লিংক পরীক্ষা করুন':'শিট স্ক্রিপ্টে সমস্যা: '+err.message;
     status('⚠️ ব্যাকআপ বাকি আছে: '+why);if(manual)toast(why)
   }
   syncing=false;if(again){again=false;sync()}

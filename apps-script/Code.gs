@@ -35,9 +35,11 @@ function setup() {
 
 function dataSheet_() {
   var ss = SpreadsheetApp.openById(props_().getProperty('SS'));
-  var sh = ss.getSheetByName(DATA);
-  if (!sh) {
-    sh = ss.insertSheet(DATA, 0);
+  var sh = ss.getSheetByName(DATA) || ss.insertSheet(DATA, 0);
+  // নতুন শিটে ২৬টি কলাম থাকে, তাই দরকার হলে বাড়িয়ে নিই
+  var max = sh.getMaxColumns();
+  if (max < COLS.length) sh.insertColumnsAfter(max, COLS.length - max);
+  if (sh.getRange(1, COLS.length).getValue() !== COLS[COLS.length - 1][1]) {
     sh.getRange(1, 1, 1, COLS.length).setValues([COLS.map(function (c) { return c[1]; })])
       .setFontWeight('bold').setBackground('#e9e5ff');
     sh.setFrozenRows(1);
@@ -156,6 +158,7 @@ function sync_(incoming, since) {
     if (i === undefined) { i = rows.length; at[en.id] = i; }
     en.saved = now;
     var values = COLS.map(function (c) { return cell_(en[c[0]]); });
+    if (i + 2 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 500);
     sh.getRange(i + 2, 1, 1, COLS.length).setValues([values]);
     rows[i] = COLS.map(function (c) { return en[c[0]] === undefined ? '' : en[c[0]]; });
   });
