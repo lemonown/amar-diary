@@ -43,9 +43,10 @@ header small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 .stat span{font-size:13px;color:var(--muted)}
 .card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
 .memory{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;cursor:pointer}
-.prompts{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
-.prompts button{flex:none;width:116px;height:92px;border-radius:20px;color:#fff;font-weight:600;font-size:14px;padding:10px;text-align:left;line-height:1.3}
-.prompts button span{display:block;font-size:24px}
+.prompts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.prompts button{min-height:88px;border-radius:18px;color:#fff;font-weight:600;font-size:13px;padding:8px;text-align:left;line-height:1.3;overflow-wrap:anywhere}
+.prompts button span{display:block;font-size:22px}
+@media(max-width:380px){.prompts{grid-template-columns:repeat(2,1fr)}}
 .bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 input[type=text],input[type=search],input[type=password],input[type=url],input[type=datetime-local],input[type=month],input[type=date],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--acc)}
@@ -130,7 +131,7 @@ textarea{resize:vertical;min-height:70px}
 
 <script>
 'use strict';
-const VERSION='1.0.1';
+const VERSION='1.0.2';
 const PIN_HASH_DEFAULT='c7f6ba9b34614519f460c23051b24bca77ccaa247a16145bf791bf41e675591d';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
